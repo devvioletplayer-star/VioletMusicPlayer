@@ -36,7 +36,7 @@ Soundy's link.
 ## Installing
 
 1. In game, type `/xlsettings` and open the **Experimental** tab.
-2. Under **Custom Plugin Repositories**, add this link, tick the box next to it, and click **Save and Close**:
+2. Under **Custom Plugin Repositories**, add this link, check the box next to it, and click **Save and Close**:
    ```
    https://raw.githubusercontent.com/devvioletplayer-star/VioletMusicPlayer/main/repo.json
    ```
@@ -56,8 +56,10 @@ After you log in, the Violet Music Player window opens on **Set up the music mod
 - **I already have it**: lists your Penumbra mods with a search box. Pick the music mod, for example after
   renaming it. A mod that is not the music mod is refused.
 
-The mod has two tabs in Penumbra. **Songs** holds your song groups and the Look Around tick box. **Instruments**
-holds the Guitar, Keyboard and Violin lists: open it once and pick your race or size in each. Then add songs with
+The mod has two tabs in Penumbra. **Songs** holds your song groups and the Look Around checkbox. **Instruments**
+holds the Guitar, Keyboard and Violin lists and the Laptop checkbox: open it once and pick your race or size in each.
+Every instrument has a laptop for its backing tracks (on an arm on the keyboard; on a speaker at your right with the
+guitar and the violin), and the Laptop checkbox opens or closes it. Then add songs with
 Soundy into song groups named after their instrument (for example "Keyboard Covers").
 
 ## Quick start
