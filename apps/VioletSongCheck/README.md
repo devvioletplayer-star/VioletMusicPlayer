@@ -24,7 +24,7 @@ One row per song, worst first, colour-coded:
 
 Each row says what's in the file, a suggested fix and, where it applies, where the song really ends
 (for the End marker in Violet Song Converter's editor). A **Done?** drop-down and a count at the top let you
-tick songs off as you fix them.
+check songs off as you fix them.
 
 The check measures loudness; it can't tell talking from music for certain, so "Worth a listen" songs need
 your ears.

@@ -20,14 +20,14 @@ public sealed class MainForm : Form
     private readonly Label backupLabel = new() { AutoSize = true, ForeColor = VioletTheme.Muted, Padding = new Padding(4, 6, 0, 0) };
 
     /// <summary>Shown when no song is highlighted: Edit and Restore work on the highlighted song, never the ticked ones.</summary>
-    private const string EditHint = "Click a song's name to highlight it for Edit song or Restore backup. Tick boxes are only for Shrink.";
+    private const string EditHint = "Click a song's name to highlight it for Edit song or Restore backup. Checkboxes are only for Shrink.";
     private readonly Label countLabel = new() { AutoSize = true, Anchor = AnchorStyles.Left, Padding = new Padding(8, 6, 0, 0), ForeColor = VioletTheme.Lilac };
 
     private readonly Label shrinkNote = new()
     {
         AutoSize = true, ForeColor = VioletTheme.Muted, Margin = new Padding(0, 0, 0, 6),
         Anchor = AnchorStyles.Left | AnchorStyles.Right, // wraps to the window's width
-        Text = "Re-saves the ticked songs at about 192 kbps, in place. They sound the same in game: songs from YouTube are at most " +
+        Text = "Re-saves the checked songs at about 192 kbps, in place. They sound the same in game: songs from YouTube are at most " +
                "about 160 kbps, and Soundy saves them at about 500 kbps. Songs that are already small are skipped. " +
                "Each song's old copy is kept as a backup for 7 days, then deleted. " +
                "Remove unused files takes out song files that no song group uses, such as old copies Soundy leaves behind " +
@@ -175,7 +175,7 @@ public sealed class MainForm : Form
                 list.Items.Add(item);
             }
             if (songs.Count == 0) Say("No songs found in that mod.", VioletTheme.Amber);
-            else Say($"Found {songs.Count} songs ({SongReplacer.Mb(songs.Sum(s => FileSize(s.FilePath)))}). Tick songs to shrink them, or select one and click Edit song.");
+            else Say($"Found {songs.Count} songs ({SongReplacer.Mb(songs.Sum(s => FileSize(s.FilePath)))}). Check songs to shrink them, or select one and click Edit song.");
         }
         catch (Exception e)
         {

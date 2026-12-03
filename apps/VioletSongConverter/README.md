@@ -14,7 +14,7 @@ the mod's folder inside your Penumbra mods folder.) Click a column header to sor
 Soundy saves songs at about 500 kbps, so each one takes 10–20 MB. Songs from YouTube are at most about
 160 kbps, so that extra size adds nothing you can hear.
 
-1. Tick the songs to shrink (**Select all** / **Select none** help; **Biggest first** puts the largest songs at the top).
+1. Check the songs to shrink (**Select all** / **Select none** help; **Biggest first** puts the largest songs at the top).
 2. Click **Shrink selected songs** and confirm. Each song is re-saved in place, with the same name and group.
    Songs that are already small are skipped, so shrinking twice doesn't lower the quality again.
 
@@ -32,7 +32,7 @@ all back; it's greyed out when there's nothing to put back.
 ## Trimming a song
 
 Click a song's name to highlight it, then click **Edit song…** (or double-click the song). Edit works on the
-highlighted song only; the tick boxes are only for shrinking. The note next to the buttons names the highlighted song. The editor shows the song's waveform:
+highlighted song only; the checkboxes are only for shrinking. The note next to the buttons names the highlighted song. The editor shows the song's waveform:
 
 - Drag the **green Start** and **red End** markers, or type exact times (`4:50.5`). The parts that will be
   cut off are greyed out. **Start at playhead** / **End at playhead** put a marker where the white playhead is.

@@ -1,4 +1,5 @@
-// Violet Song Converter — version 1.3.1
+// Violet Song Converter — version 1.3.2
+//   1.3.2  Wording only (Violet, Dec 3 2026): the window and the README say check and checkbox, not tick and tick box.
 //   1.3.1  Edit song and Restore backup work only on the highlighted song (before, with nothing highlighted, Edit
 //          opened the one ticked song). The note beside them names the highlighted song and says tick boxes are
 //          only for Shrink.
