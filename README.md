@@ -9,6 +9,8 @@ first time you open it, and keeps that mod up to date with every plugin update.
 
 📖 **[User guide (PDF)](Violet%20Music%20Player%20-%20User%20Guide.pdf)**: step-by-step instructions for everything below.
 
+🎬 **[Feature tour](https://devvioletplayer-star.github.io/VioletMusicPlayer/)**: a slideshow of everything the plugin does.
+
 ## What it does
 
 | Part | What it does |
