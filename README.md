@@ -16,6 +16,7 @@ first time you open it, and keeps that mod up to date with every plugin update.
 | Part | What it does |
 |---|---|
 | **Perform** | Picks a song, selects it in Penumbra and performs the matching instrument emote, then moves on to the next. Filter by instrument or song group; leave songs out or delete them. |
+| **Sing** | Songs from a group with Voice in its name are sung on the guitar or the keyboard: a microphone sized to your character, and a singing mouth for every race. Needs the emotes Cheer On: Bright and Cheer Wave: Violet. |
 | **Background music** | The plugin plays your songs itself, whole and back to back, inside houses or everywhere, at its own volume. Only you hear it. |
 | **House music packs** | A playlist for one house. Everyone who has the pack hears the same song at the same moment in that house. Its volume is separate from background music. |
 | **Organize** | Rename song groups and songs, move songs between groups, restore a backup. |
@@ -24,6 +25,9 @@ Songs are your own: add them to [Violet] Music Solo Player with **Soundy**.
 
 ## Requirements
 
+- Five emotes learned by your character: Cheer On: Blue (guitar), Cheer Wave: Yellow (keyboard), Cheer Jump: Red
+  (violin), and for singing Cheer On: Bright and Cheer Wave: Violet. Plugins that let you use emotes you haven't
+  learned, such as Encore, don't work.
 - [XIVLauncher](https://goatcorp.github.io/) with Dalamud
 - [Penumbra](https://github.com/xivdev/Penumbra)
 - Soundy, a separate plugin by another author, to add songs. Add this link under **Custom Plugin Repositories**
@@ -53,13 +57,14 @@ Updates arrive through Dalamud like any other plugin.
 
 After you log in, the Violet Music Player window opens on **Set up the music mod**:
 
-- **Create the music mod**: adds [Violet] Music Solo Player to your Penumbra mod folder (about 45 MB: the
-  instruments, no songs) and turns it on for your character. Nothing you already have is changed.
+- **Create the music mod**: adds [Violet] Music Solo Player to your Penumbra mod folder (about 130 MB: the
+  instruments and the singing, no songs) and turns it on for your character. Nothing you already have is changed.
 - **I already have it**: lists your Penumbra mods with a search box. Pick the music mod, for example after
   renaming it. A mod that is not the music mod is refused.
 
 The mod has two tabs in Penumbra. **Songs** holds your song groups and the Look Around checkbox. **Instruments**
-holds the Guitar, Keyboard and Violin lists and the Laptop checkbox: open it once and pick your race or size in each.
+holds the Guitar, Keyboard and Violin lists, the Laptop checkbox and the Microphone Size list: open it once and pick
+your race or size in each guitar, keyboard and violin list (the plugin sets the microphone's size by itself).
 Every instrument has a laptop for its backing tracks (on an arm on the keyboard; on a speaker at your right with the
 guitar and the violin), and the Laptop checkbox opens or closes it. Then add songs with
 Soundy into song groups named after their instrument (for example "Keyboard Covers").
