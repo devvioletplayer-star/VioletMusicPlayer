@@ -113,6 +113,38 @@ public static class SongCatalog
     /// </summary>
     public static List<string> UnusedSongFiles(string modFolder)
     {
+        var used = UsedFiles(modFolder);
+        if (used == null) return new List<string>();
+
+        // 1.4.0: Soundy's animation copies (soundy\paps) that nothing points at count as unused too. Soundy makes them
+        // when animations are ticked in its Animation Mapping (Select All); Violet Music Player's Repair points the mod
+        // back at its own files and leaves the copies behind. Only that folder: the mod's own animations are never touched.
+        return Directory.EnumerateFiles(modFolder, "*.scd", SearchOption.AllDirectories)
+            .Concat(SoundyCopies(modFolder))
+            .Where(f => !used.Contains(Path.GetFullPath(f)))
+            .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    /// <summary>The animation copies Soundy saved in the mod's soundy\paps folder (1.4.0).</summary>
+    public static List<string> SoundyCopies(string modFolder)
+    {
+        var dir = Path.Combine(modFolder, "soundy", "paps");
+        return Directory.Exists(dir) ? Directory.GetFiles(dir, "*.pap", SearchOption.AllDirectories).ToList() : new List<string>();
+    }
+
+    /// <summary>Soundy's animation copies that the mod still uses (1.4.0): the music mod has been changed by Soundy and
+    /// needs Violet Music Player's Repair. Empty when none, or when the settings can't be read.</summary>
+    public static List<string> SoundyCopiesInUse(string modFolder)
+    {
+        var used = UsedFiles(modFolder);
+        if (used == null) return new List<string>();
+        return SoundyCopies(modFolder).Where(f => used.Contains(Path.GetFullPath(f))).ToList();
+    }
+
+    /// <summary>Every file any "Files" list of the mod names, as full paths; null if a settings file can't be read.</summary>
+    private static HashSet<string>? UsedFiles(string modFolder)
+    {
         var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var settings = new List<string> { Path.Combine(modFolder, "meta.json"), Path.Combine(modFolder, "default_mod.json") };
         settings.AddRange(Directory.GetFiles(modFolder, "group_*.json"));
@@ -127,15 +159,10 @@ public static class SongCatalog
             }
             catch
             {
-                return new List<string>(); // a settings file can't be read: don't guess what's unused
+                return null; // a settings file can't be read: don't guess what's unused
             }
         }
-        if (!readAny || used.Count == 0) return new List<string>();
-
-        return Directory.EnumerateFiles(modFolder, "*.scd", SearchOption.AllDirectories)
-            .Where(f => !used.Contains(Path.GetFullPath(f)))
-            .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
-            .ToList();
+        return !readAny || used.Count == 0 ? null : used;
     }
 
     /// <summary>Adds the full path of every file named in any "Files" object, anywhere in the JSON.</summary>

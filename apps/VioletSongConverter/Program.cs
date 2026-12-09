@@ -1,4 +1,9 @@
-// Violet Song Converter — version 1.3.2
+// Violet Song Converter — version 1.4.0
+//   1.4.0  Cleans up after Soundy (Violet, Dec 8 2026). Soundy's Select All in Animation Mapping saves edited copies of the
+//          music mod's animations in soundy\paps and points the mod at them. When the app opens: if the mod still uses such
+//          copies, a box says to press Repair the music mod in Violet Music Player (1.18.13) first, and nothing is removed;
+//          if copies are left that nothing uses (after a repair), a box offers to remove them and says how much space that
+//          frees. Remove unused files includes those unused copies too. Same 7-day backups and Put back removed files.
 //   1.3.2  Wording only (Violet, Dec 3 2026): the window and the README say check and checkbox, not tick and tick box.
 //   1.3.1  Edit song and Restore backup work only on the highlighted song (before, with nothing highlighted, Edit
 //          opened the one ticked song). The note beside them names the highlighted song and says tick boxes are

@@ -31,7 +31,7 @@ public sealed class MainForm : Form
                "about 160 kbps, and Soundy saves them at about 500 kbps. Songs that are already small are skipped. " +
                "Each song's old copy is kept as a backup for 7 days, then deleted. " +
                "Remove unused files takes out song files that no song group uses, such as old copies Soundy leaves behind " +
-               "when a song is replaced; they're also kept as backups for 7 days.",
+               "when a song is replaced, and Soundy's unused animation copies; they're also kept as backups for 7 days.",
     };
 
     private readonly Button shrink = VioletTheme.Primary(new Button { Text = "Shrink selected songs", AutoSize = true, Padding = new Padding(12, 4, 12, 4) });
@@ -127,7 +127,7 @@ public sealed class MainForm : Form
         {
             SongBackups.CleanUp(); // backups older than a week are deleted to save space
             var found = SongCatalog.FindModFolder();
-            if (found != null) { modBox.Text = found; LoadSongs(); }
+            if (found != null) { modBox.Text = found; LoadSongs(); CheckSoundyCopies(); }
             else
             {
                 Say($"Couldn't find \"{SongCatalog.DefaultModName}\" automatically. Click Browse… and pick its folder in your Penumbra mods folder.", VioletTheme.Amber);
@@ -200,6 +200,7 @@ public sealed class MainForm : Form
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
         modBox.Text = dlg.SelectedPath;
         LoadSongs();
+        CheckSoundyCopies();
     }
 
     // ---------- selection ----------
@@ -399,6 +400,47 @@ public sealed class MainForm : Form
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 
+    // ---------- Soundy's animation copies (1.4.0) ----------
+    // Violet, Dec 8 2026: the Converter's "job is to clean up after Soundy. It could check for stuff like that and pop up a
+    // box asking if they would like it cleaned up and telling them how much space it will save." Soundy's Select All in
+    // Animation Mapping saves edited copies of the music mod's animations in soundy\paps and points the mod at them.
+    // In use: the mod needs Violet Music Player's Repair first (deleting them would break it worse). Unused: offered here.
+
+    private bool soundyChecked;
+
+    /// <summary>Once per run, after the mod is found: warns about Soundy copies in use, or offers to remove unused ones.</summary>
+    private void CheckSoundyCopies()
+    {
+        if (soundyChecked || busy) return;
+        soundyChecked = true;
+        var folder = modBox.Text.Trim();
+        List<string> inUse, all;
+        try { inUse = SongCatalog.SoundyCopiesInUse(folder); all = SongCatalog.SoundyCopies(folder); }
+        catch { return; }
+        if (inUse.Count > 0)
+        {
+            MessageBox.Show(this,
+                $"Soundy has changed the music mod: {inUse.Count} of its animations now come from Soundy's copies in the soundy\\paps folder. " +
+                "This happens after Select All (or ticking \"(default) -> (root)\" rows) in Soundy's Animation Mapping, and it can break " +
+                "the singing and the instruments.\n\n" +
+                "To fix it: in the game, open Violet Music Player (/vmusic), go to the Help tab and press Repair the music mod, then restart " +
+                "the game. Your songs are kept.\n\nThen open this app again: it will offer to remove Soundy's leftover copies and free the space.",
+                "Soundy changed the music mod", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            Say("Soundy changed the music mod's animations: press Repair the music mod in Violet Music Player first.", VioletTheme.Amber);
+            return;
+        }
+        var unused = all.Where(f => !inUse.Contains(f)).ToList();
+        if (unused.Count == 0) return;
+        var total = unused.Sum(f => FileSize(f));
+        var until = SongBackup.Day(DateTime.UtcNow + SongBackups.KeepFor);
+        if (MessageBox.Show(this,
+                $"Soundy left {unused.Count} animation cop{(unused.Count == 1 ? "y" : "ies")} in the music mod that nothing uses " +
+                $"({SongReplacer.Mb(total)}). They're left over from Select All in Soundy's Animation Mapping, after a repair.\n\n" +
+                $"Remove them? They're kept as backups for 7 days, until {until}, then deleted. Until then, Put back removed files brings them back.",
+                "Clean up after Soundy", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+        RemoveFiles(folder, unused, "Soundy animation cop" + (unused.Count == 1 ? "y" : "ies"));
+    }
+
     // ---------- unused files ----------
 
     /// <summary>Lists the song files no group uses, and after a confirm backs them up (7 days) and deletes them.</summary>
@@ -411,7 +453,7 @@ public sealed class MainForm : Form
         catch (Exception e) { Say($"Couldn't look for unused files: {e.Message}", VioletTheme.Bad); return; }
         if (unused.Count == 0)
         {
-            Say("No unused song files: every song file in the mod is used by a song group.", VioletTheme.Good);
+            Say("No unused files: every song file and Soundy copy in the mod is in use.", VioletTheme.Good);
             return;
         }
 
@@ -419,11 +461,17 @@ public sealed class MainForm : Form
         var shown = unused.Take(15).Select(f => $"  {Path.GetRelativePath(folder, f)}  ({SongReplacer.Mb(FileSize(f))})");
         var more = unused.Count > 15 ? $"\n  …and {unused.Count - 15} more" : "";
         var until = SongBackup.Day(DateTime.UtcNow + SongBackups.KeepFor);
-        var question = $"Remove {unused.Count} song file{(unused.Count == 1 ? "" : "s")} that no song group uses ({SongReplacer.Mb(total)})?\n\n" +
+        var question = $"Remove {unused.Count} file{(unused.Count == 1 ? "" : "s")} that nothing in the mod uses ({SongReplacer.Mb(total)})?\n\n" +
                        string.Join("\n", shown) + more + "\n\n" +
                        $"They're kept as backups for 7 days, until {until}, then deleted. Until then, Put back removed files brings them back.";
         if (MessageBox.Show(this, question, "Remove unused files", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+        RemoveFiles(folder, unused, "unused file" + (unused.Count == 1 ? "" : "s"));
+    }
 
+    /// <summary>Backs each file up (7 days) and deletes it from the mod, then says how much was freed.</summary>
+    private void RemoveFiles(string folder, List<string> unused, string what)
+    {
+        var until = SongBackup.Day(DateTime.UtcNow + SongBackups.KeepFor);
         var failed = new List<string>();
         long removed = 0;
         foreach (var f in unused)
@@ -441,7 +489,7 @@ public sealed class MainForm : Form
         }
         LoadSongs();
         var done = unused.Count - failed.Count;
-        Say($"Removed {done} unused file{(done == 1 ? "" : "s")} ({SongReplacer.Mb(removed)}, freed once the backups are deleted on {until})." +
+        Say($"Removed {done} {what} ({SongReplacer.Mb(removed)}, freed once the backups are deleted on {until})." +
             (failed.Count > 0 ? $" {failed.Count} couldn't be removed." : ""), failed.Count > 0 ? VioletTheme.Bad : VioletTheme.Good);
         if (failed.Count > 0)
             MessageBox.Show(this, "These files couldn't be removed (they're unchanged):\n\n" + string.Join("\n", failed), Text,

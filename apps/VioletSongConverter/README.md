@@ -29,6 +29,20 @@ sizes, and after you confirm, takes them out of the mod. Nothing you hear in gam
 The removed files are kept as backups for 7 days (see below). Until then, **Put back removed files** brings them
 all back; it's greyed out when there's nothing to put back.
 
+## Cleaning up after Soundy's Select All
+
+In Soundy's **Animation Mapping**, Select All (or ticking a "(default) -> (root)" row) makes Soundy save edited copies
+of the music mod's animations in its **soundy\paps** folder and point the mod at them, which can break the singing and
+the instruments. When the app opens it checks for that:
+
+- **The mod still uses Soundy's copies:** a box tells you to repair it first: in the game, open Violet Music Player,
+  go to the Help tab, press **Repair the music mod** (plugin 1.18.13 or newer), and restart the game. The app removes
+  nothing in that case, because the mod still needs those files until it is repaired.
+- **Copies are left that nothing uses** (after a repair): a box offers to remove them and says how much space that
+  frees. **Remove unused files…** includes them too. Same 7-day backups and Put back removed files as above.
+
+Only the soundy\paps folder is looked at; the music mod's own animations are never touched.
+
 ## Trimming a song
 
 Click a song's name to highlight it, then click **Edit song…** (or double-click the song). Edit works on the
