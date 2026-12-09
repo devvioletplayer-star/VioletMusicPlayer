@@ -66,8 +66,8 @@ After you log in, the Violet Music Player window opens on **Set up the music mod
 - **I already have it**: lists your Penumbra mods with a search box. Pick the music mod, for example after
   renaming it. A mod that is not the music mod is refused.
 
-The music mod has two tabs in Penumbra. **Performance** holds the Look Around checkbox. **Instruments**
-holds the Guitar, Keyboard and Violin lists, the Laptop checkbox and the Microphone Size list: open it once and pick
+The music mod has two tabs in Penumbra. **Performance** holds the Look Around and Laptop checkboxes. **Instruments**
+holds the Guitar, Keyboard and Violin lists and the Microphone Size list: open it once and pick
 your race or size in each guitar, keyboard and violin list (the plugin sets the microphone's size by itself).
 Every instrument has a laptop for its backing tracks (on an arm on the keyboard; on a speaker at your right with the
 guitar and the violin), and the Laptop checkbox opens or closes it. Then add songs with Soundy into
@@ -96,7 +96,7 @@ Two Windows programs check and tidy your songs. They need no install and no game
 download, put them anywhere and double-click. Sections 3 and 4 of the user guide explain both.
 
 **Their source is in this repository, in [`apps`](apps), and the downloads below are built from it by GitHub**, not
-uploaded from a PC. The [release page](https://github.com/devvioletplayer-star/VioletMusicPlayer/releases/tag/apps-check-1.2.0-converter-1.5.0)
+uploaded from a PC. The [release page](https://github.com/devvioletplayer-star/VioletMusicPlayer/releases/tag/apps-check-1.2.0-converter-1.5.1)
 names the commit, links to the build log and lists each file's SHA-256, and [`apps/README.md`](apps/README.md)
 says how to check a download against it.
 
@@ -111,8 +111,8 @@ The apps are not code-signed, so expect two warnings. Both are normal for a smal
 
 | App | What it does | Download | Source |
 |---|---|---|---|
-| **Violet Song Check** 1.2.0 | Listens to every song and lists the ones with long silences, talking or a second song on the end. | [VioletSongCheck.exe](https://github.com/devvioletplayer-star/VioletMusicPlayer/releases/download/apps-check-1.2.0-converter-1.5.0/VioletSongCheck.exe) | [apps/VioletSongCheck](apps/VioletSongCheck) |
-| **Violet Song Converter** 1.5.0 | Trims a song and puts the fixed copy back in the mod, can shrink songs to save space, and cleans up after Soundy. | [VioletSongConverter.exe](https://github.com/devvioletplayer-star/VioletMusicPlayer/releases/download/apps-check-1.2.0-converter-1.5.0/VioletSongConverter.exe) | [apps/VioletSongConverter](apps/VioletSongConverter) |
+| **Violet Song Check** 1.2.0 | Listens to every song and lists the ones with long silences, talking or a second song on the end. | [VioletSongCheck.exe](https://github.com/devvioletplayer-star/VioletMusicPlayer/releases/download/apps-check-1.2.0-converter-1.5.1/VioletSongCheck.exe) | [apps/VioletSongCheck](apps/VioletSongCheck) |
+| **Violet Song Converter** 1.5.1 | Trims a song and puts the fixed copy back in the mod, can shrink songs to save space, and cleans up after Soundy. | [VioletSongConverter.exe](https://github.com/devvioletplayer-star/VioletMusicPlayer/releases/download/apps-check-1.2.0-converter-1.5.1/VioletSongConverter.exe) | [apps/VioletSongConverter](apps/VioletSongConverter) |
 
 They need Windows 10 or 11 (64-bit) and [Violet] Music Solo Player Songs, but not the game, Dalamud or the plugin.
 Versions before Song Check 1.2.0 and Converter 1.5.0 look for the songs in the music mod, so get these with plugin 1.19.0.
