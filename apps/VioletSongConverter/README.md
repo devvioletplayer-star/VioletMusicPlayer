@@ -58,6 +58,9 @@ highlighted song only; the checkboxes are only for shrinking. The note next to t
 - Click the waveform to move the playhead; **Play**, **Stop** and **Play from start** play only the part
   you're keeping. Space plays and pauses.
 - **Fade in / Fade out** (seconds) smooth the cut. Fade out is 2 seconds by default; set it to 0 for none.
+- **Add silence before / after** (seconds, up to 5) puts silence at the start and the end of the saved song, so
+  playing it by hand in Solo doesn't start or stop right on a note (songs from Suno begin and end with no gap).
+  It is 2 seconds after the song by default; set both to 0 for none. The editor plays the song without it.
 - **Replace song in mod…** puts the trimmed song straight back in [Violet] Music Solo Player Songs, in place of the
   old one, with the same name and group. There's no Soundy step. The song is saved at about 192 kbps:
   songs from YouTube are at most about 160 kbps, so Soundy's much larger files (about 500 kbps) add nothing you

@@ -1,4 +1,8 @@
-// Violet Song Converter — version 1.5.1
+// Violet Song Converter — version 1.5.2
+//   1.5.2  Add silence in the song editor (Violet, Dec 9 2026: Suno songs start and end right on a note, which is a problem
+//          for playing them by hand in Solo): "Add silence before (s)" (0) and "after (s)" (2 by default), 0 to 5 s, added
+//          when the song is saved (NAudio OffsetSampleProvider around the trimmed range); the length label and the
+//          Replace question include it.
 //   1.5.1  After Replace song in mod or Restore backup, the status line says to play a different song first if the game is
 //          running (SongReplacer.GameNote): the game keeps the song it last played in memory under the same file, so the
 //          change is heard once another song has played; restart only if it still plays the old one (Violet, Dec 9 2026).

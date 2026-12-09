@@ -1,11 +1,14 @@
 using System.Globalization;
 using NAudio.Wave;
+using NAudio.Wave.SampleProviders;
 
 namespace VioletSongConverter;
 
 /// <summary>
 /// Song editor: play the song, set where it should start and end, optionally fade in/out, then put the trimmed song
-/// straight back in the music mod in place of the old one (with a week-long backup).
+/// straight back in the music mod in place of the old one (with a week-long backup). 1.5.2: silence can be added before and
+/// after the song (Violet, Dec 9 2026: "Suno songs end and begin right at the ends. Not a problem for the plugin, but is for
+/// Solo hand playing"); 2 seconds after it by default.
 /// </summary>
 public sealed class EditorForm : Form
 {
@@ -24,6 +27,10 @@ public sealed class EditorForm : Form
 
     private readonly NumericUpDown fadeIn = new() { DecimalPlaces = 1, Increment = 0.5m, Maximum = 10, Width = 60 };
     private readonly NumericUpDown fadeOut = new() { DecimalPlaces = 1, Increment = 0.5m, Maximum = 10, Value = 2, Width = 60 };
+
+    /// <summary>Silence added before and after the kept part when the song is saved (1.5.2). Not played in the editor.</summary>
+    private readonly NumericUpDown silenceBefore = new() { DecimalPlaces = 1, Increment = 0.5m, Maximum = 5, Value = 0, Width = 60 };
+    private readonly NumericUpDown silenceAfter = new() { DecimalPlaces = 1, Increment = 0.5m, Maximum = 5, Value = 2, Width = 60 };
 
     private readonly Button play = new() { Text = "▶ Play", AutoSize = true };
     private readonly Button stop = VioletTheme.Danger(new Button { Text = "■ Stop", AutoSize = true });
@@ -60,7 +67,7 @@ public sealed class EditorForm : Form
         var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, Padding = new Padding(12) };
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        for (var i = 0; i < 5; i++) root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        for (var i = 0; i < 6; i++) root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
         info.Text = "Loading the song…";
         root.Controls.Add(info);
@@ -72,6 +79,9 @@ public sealed class EditorForm : Form
         root.Controls.Add(Flow(new Label { Text = "Fade in (s):", AutoSize = true, Padding = new Padding(0, 6, 0, 0) }, fadeIn,
             Gap(), new Label { Text = "Fade out (s):", AutoSize = true, Padding = new Padding(0, 6, 0, 0) }, fadeOut,
             new Label { Text = "A short fade out avoids an abrupt cut.", AutoSize = true, ForeColor = VioletTheme.Muted, Padding = new Padding(10, 6, 0, 0) }));
+        root.Controls.Add(Flow(new Label { Text = "Add silence before (s):", AutoSize = true, Padding = new Padding(0, 6, 0, 0) }, silenceBefore,
+            Gap(), new Label { Text = "after (s):", AutoSize = true, Padding = new Padding(0, 6, 0, 0) }, silenceAfter,
+            new Label { Text = "Added when the song is saved, so playing it by hand doesn't start or stop right on a note.", AutoSize = true, ForeColor = VioletTheme.Muted, Padding = new Padding(10, 6, 0, 0) }));
         root.Controls.Add(Flow(play, stop, Gap(), playFromStart, hearEnding, timeLabel));
         root.Controls.Add(Flow(replace, Gap(), close));
         root.Controls.Add(status);
@@ -107,6 +117,8 @@ public sealed class EditorForm : Form
         hearEnding.Click += (_, _) => PlayFrom(Math.Max(wave.Start, wave.End - 8), keepPlaying: true);
         fadeIn.ValueChanged += (_, _) => RestartIfPlaying();
         fadeOut.ValueChanged += (_, _) => RestartIfPlaying();
+        silenceBefore.ValueChanged += (_, _) => ShowMarkers(restart: false);
+        silenceAfter.ValueChanged += (_, _) => ShowMarkers(restart: false);
         replace.Click += async (_, _) => await Replace();
         close.Click += (_, _) => Close();
         ticker.Tick += (_, _) => { if (playing != null) { wave.Playhead = playing.Seconds; UpdateTime(); } };
@@ -139,7 +151,7 @@ public sealed class EditorForm : Form
 
     private void SetEnabled(bool on)
     {
-        foreach (var c in new Control[] { startBox, endBox, startHere, endHere, autoTrim, resetMarks, fadeIn, fadeOut, play, stop, playFromStart, hearEnding, replace, wave })
+        foreach (var c in new Control[] { startBox, endBox, startHere, endHere, autoTrim, resetMarks, fadeIn, fadeOut, silenceBefore, silenceAfter, play, stop, playFromStart, hearEnding, replace, wave })
             c.Enabled = on;
     }
 
@@ -171,7 +183,10 @@ public sealed class EditorForm : Form
         startBox.Text = Fmt(wave.Start);
         endBox.Text = Fmt(wave.End);
         updatingBoxes = false;
-        lengthLabel.Text = $"Trimmed length: {Fmt(wave.End - wave.Start)}";
+        var silence = (double)(silenceBefore.Value + silenceAfter.Value);
+        lengthLabel.Text = silence > 0
+            ? $"Trimmed length: {Fmt(wave.End - wave.Start)} ({Fmt(wave.End - wave.Start + silence)} with the silence)"
+            : $"Trimmed length: {Fmt(wave.End - wave.Start)}";
         if (restart) RestartIfPlaying();
     }
 
@@ -255,6 +270,14 @@ public sealed class EditorForm : Form
 
     // ---------- saving ----------
 
+    /// <summary>"2 s at the end", "1 s at the start and 2 s at the end": the silence in plain words.</summary>
+    private static string SilenceWords(double before, double after)
+    {
+        static string S(double v) => v.ToString("0.#", CultureInfo.InvariantCulture) + " s";
+        if (before > 0 && after > 0) return $"{S(before)} at the start and {S(after)} at the end";
+        return before > 0 ? $"{S(before)} at the start" : $"{S(after)} at the end";
+    }
+
     /// <summary>
     /// Puts the trimmed song back in the mod in place of the old one: backs the old one up (kept a week), writes the
     /// new one in place, and checks that it reads back. If it doesn't, the old song goes back.
@@ -264,18 +287,32 @@ public sealed class EditorForm : Form
         if (clip == null) return;
         StopPlayback();
 
-        var length = wave.End - wave.Start;
+        var before = (double)silenceBefore.Value;
+        var after = (double)silenceAfter.Value;
+        var length = wave.End - wave.Start + before + after;
         var existing = SongBackups.Find(song.FilePath);
         var until = SongBackup.Day(DateTime.UtcNow + SongBackups.KeepFor);
         var backupLine = existing == null
             ? $"A backup of the song as it is now is kept for 7 days, until {until}, then deleted to save space."
             : $"Your backup from {SongBackup.Day(existing.SavedUtc)} (the song before your first edit) is kept, now until {until}, then deleted to save space.";
-        var question = $"Replace \"{song.Name}\" in {song.Group} with the trimmed song ({Fmt(length)})?\n\n{backupLine}\n\n" +
+        var silenceLine = before + after > 0
+            ? $"Silence is added: {SilenceWords(before, after)}, so playing it by hand doesn't start or stop right on a note.\n\n"
+            : string.Empty;
+        var question = $"Replace \"{song.Name}\" in {song.Group} with the trimmed song ({Fmt(length)})?\n\n{silenceLine}{backupLine}\n\n" +
                        "To undo, highlight the song in the main window and click Restore backup.";
         if (MessageBox.Show(this, question, "Replace song in mod", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
         var range = new ClipRange(clip, wave.Start, wave.End, (double)fadeIn.Value, (double)fadeOut.Value, wave.Start);
-        var frames = clip.FrameAt(wave.End) - clip.FrameAt(wave.Start);
+        var rate = clip.SampleRate;
+        var beforeFrames = (long)Math.Round(before * rate);
+        var afterFrames = (long)Math.Round(after * rate);
+        // Silence before and after the kept part (1.5.2). Whole frames, so the length read back matches exactly.
+        ISampleProvider audio = beforeFrames + afterFrames == 0 ? range : new OffsetSampleProvider(range)
+        {
+            DelayBySamples = (int)(beforeFrames * clip.Channels),
+            LeadOutSamples = (int)(afterFrames * clip.Channels),
+        };
+        var frames = clip.FrameAt(wave.End) - clip.FrameAt(wave.Start) + beforeFrames + afterFrames;
         var encoding = new Progress<double>(p => Say($"Making the new song… {p:P0}"));
         var steps = new Progress<string>(s => Say(s));
 
@@ -286,7 +323,7 @@ public sealed class EditorForm : Form
         Say("Making the new song…");
         try
         {
-            var result = await Task.Run(() => SongReplacer.Replace(song, range, frames, encoding, steps));
+            var result = await Task.Run(() => SongReplacer.Replace(song, audio, frames, encoding, steps));
             Replaced = true;
             Say($"Replaced. The song is now {SongReplacer.Mb(result.NewSize)} (was {SongReplacer.Mb(result.OldSize)}). Backup kept until {until}. {SongReplacer.GameNote}", VioletTheme.Good);
         }
