@@ -5,17 +5,24 @@ namespace VioletSongConverter;
 /// <summary>One song in the music mod.</summary>
 public sealed record SongEntry(string Name, string Group, string FilePath, TimeSpan Length);
 
-/// <summary>Finds [Violet] Music Solo Player (or [Violet] Music Mod, its old name) through Penumbra's settings and lists its songs.</summary>
+/// <summary>Finds the songs through Penumbra's settings and lists them: in [Violet] Music Solo Player Songs (Violet Music
+/// Player 1.19.0 and later keeps them there), else in the music mod, [Violet] Music Solo Player (or [Violet] Music Mod,
+/// its old name).</summary>
 public static class SongCatalog
 {
+    /// <summary>The songs mod (Violet Music Player 1.19.0): the songs live here, the instruments in the music mod.</summary>
+    public const string SongsModName = "[Violet] Music Solo Player Songs";
     public const string DefaultModName = "[Violet] Music Solo Player";
+    /// <summary>The music mod's name as Penumbra shows it since Violet Music Player 1.17.5.</summary>
+    public const string ShowoffModName = "[Violet] Music Solo Player: Showoff Mode";
     /// <summary>The mod's name before it was renamed; copies installed earlier may still use it.</summary>
     public const string OldModName = "[Violet] Music Mod";
 
-    /// <summary>The music mod's folder, found from Penumbra's settings under its current or old name; null if it can't be found.</summary>
+    /// <summary>The folder the songs are in: the songs mod, else the music mod (under its current or old name); null if
+    /// neither can be found.</summary>
     public static string? FindModFolder(string? modName = null)
     {
-        foreach (var name in modName != null ? new[] { modName } : new[] { DefaultModName, OldModName })
+        foreach (var name in modName != null ? new[] { modName } : new[] { SongsModName, DefaultModName, ShowoffModName, OldModName })
         {
             var found = FindModFolderNamed(name);
             if (found != null) return found;
@@ -48,6 +55,17 @@ public static class SongCatalog
                     // not a readable mod; skip it
                 }
             }
+        }
+        return null;
+    }
+
+    /// <summary>The music mod's folder (the instruments), under its current or old name; null if it can't be found.</summary>
+    public static string? FindMusicModFolder()
+    {
+        foreach (var name in new[] { DefaultModName, ShowoffModName, OldModName })
+        {
+            var found = FindModFolderNamed(name);
+            if (found != null) return found;
         }
         return null;
     }

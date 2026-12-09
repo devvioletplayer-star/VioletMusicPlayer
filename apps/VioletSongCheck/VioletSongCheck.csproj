@@ -8,7 +8,7 @@
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <AssemblyName>VioletSongCheck</AssemblyName>
     <RootNamespace>VioletSongCheck</RootNamespace>
-    <Version>1.1.1</Version>
+    <Version>1.2.0</Version>
     <Product>Violet Song Check</Product>
     <Company>Violet</Company>
     <ApplicationIcon>app.ico</ApplicationIcon>

@@ -69,7 +69,7 @@ public sealed class MainForm : Form
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));      // shrink + status
 
         root.Controls.Add(new VioletHeading("Songs") { Margin = new Padding(0, 0, 0, 6) });
-        root.Controls.Add(Row("Music mod folder:", modBox, modBrowse, reload));
+        root.Controls.Add(Row("Songs mod folder:", modBox, modBrowse, reload));
         root.Controls.Add(list);
 
         var selRow = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0, 4, 0, 8) };
@@ -96,7 +96,7 @@ public sealed class MainForm : Form
         root.Controls.Add(goRow);
 
         Controls.Add(root);
-        var header = new VioletHeader("Violet Song Converter", "Shrink [Violet] Music Solo Player songs to save space, or trim one and put it back");
+        var header = new VioletHeader("Violet Song Converter", "Shrink your Violet Music songs to save space, or trim one and put it back");
         header.SetRight(VioletTheme.TextSizePicker(this, () => busy));
         Controls.Add(header);
         root.BringToFront();
@@ -130,7 +130,7 @@ public sealed class MainForm : Form
             if (found != null) { modBox.Text = found; LoadSongs(); CheckSoundyCopies(); }
             else
             {
-                Say($"Couldn't find \"{SongCatalog.DefaultModName}\" automatically. Click Browse… and pick its folder in your Penumbra mods folder.", VioletTheme.Amber);
+                Say($"Couldn't find \"{SongCatalog.SongsModName}\" automatically. Click Browse… and pick its folder in your Penumbra mods folder.", VioletTheme.Amber);
                 UpdateCount();
             }
         };
@@ -193,7 +193,7 @@ public sealed class MainForm : Form
     {
         using var dlg = new FolderBrowserDialog
         {
-            Description = $"Pick the \"{SongCatalog.DefaultModName}\" folder inside your Penumbra mods folder",
+            Description = $"Pick the \"{SongCatalog.SongsModName}\" folder inside your Penumbra mods folder",
             UseDescriptionForTitle = true,
             InitialDirectory = Directory.Exists(modBox.Text) ? modBox.Text : "",
         };
@@ -408,15 +408,30 @@ public sealed class MainForm : Form
 
     private bool soundyChecked;
 
-    /// <summary>Once per run, after the mod is found: warns about Soundy copies in use, or offers to remove unused ones.</summary>
+    /// <summary>Once per run, after the mod is found: warns about Soundy copies in use, or offers to remove unused ones.
+    /// 1.5.0: in the songs mod and in the music mod, which Soundy may still have been pointed at.</summary>
     private void CheckSoundyCopies()
     {
         if (soundyChecked || busy) return;
         soundyChecked = true;
-        var folder = modBox.Text.Trim();
+        var folders = new List<string> { modBox.Text.Trim() };
+        try
+        {
+            var music = SongCatalog.FindMusicModFolder();
+            if (music != null && !folders.Any(f => string.Equals(Path.GetFullPath(f), Path.GetFullPath(music), StringComparison.OrdinalIgnoreCase)))
+                folders.Add(music);
+        }
+        catch { /* the music mod can't be found: the songs mod alone */ }
+        foreach (var folder in folders)
+            if (!CheckSoundyCopies(folder)) return;
+    }
+
+    /// <summary>One mod's Soundy copies. False when the user has to do something first (a repair), so no other box follows.</summary>
+    private bool CheckSoundyCopies(string folder)
+    {
         List<string> inUse, all;
         try { inUse = SongCatalog.SoundyCopiesInUse(folder); all = SongCatalog.SoundyCopies(folder); }
-        catch { return; }
+        catch { return true; }
         if (inUse.Count > 0)
         {
             MessageBox.Show(this,
@@ -427,18 +442,19 @@ public sealed class MainForm : Form
                 "the game. Your songs are kept.\n\nThen open this app again: it will offer to remove Soundy's leftover copies and free the space.",
                 "Soundy changed the music mod", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             Say("Soundy changed the music mod's animations: press Repair the music mod in Violet Music Player first.", VioletTheme.Amber);
-            return;
+            return false;
         }
         var unused = all.Where(f => !inUse.Contains(f)).ToList();
-        if (unused.Count == 0) return;
+        if (unused.Count == 0) return true;
         var total = unused.Sum(f => FileSize(f));
         var until = SongBackup.Day(DateTime.UtcNow + SongBackups.KeepFor);
         if (MessageBox.Show(this,
-                $"Soundy left {unused.Count} animation cop{(unused.Count == 1 ? "y" : "ies")} in the music mod that nothing uses " +
+                $"Soundy left {unused.Count} animation cop{(unused.Count == 1 ? "y" : "ies")} in {Path.GetFileName(folder.TrimEnd('\\', '/'))} that nothing uses " +
                 $"({SongReplacer.Mb(total)}). They're left over from Select All in Soundy's Animation Mapping, after a repair.\n\n" +
                 $"Remove them? They're kept as backups for 7 days, until {until}, then deleted. Until then, Put back removed files brings them back.",
-                "Clean up after Soundy", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                "Clean up after Soundy", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return true;
         RemoveFiles(folder, unused, "Soundy animation cop" + (unused.Count == 1 ? "y" : "ies"));
+        return true;
     }
 
     // ---------- unused files ----------
@@ -451,6 +467,19 @@ public sealed class MainForm : Form
         List<string> unused;
         try { unused = SongCatalog.UnusedSongFiles(folder); }
         catch (Exception e) { Say($"Couldn't look for unused files: {e.Message}", VioletTheme.Bad); return; }
+        // 1.5.0: the music mod too. Songs moved to the songs mod by Violet Music Player 1.19.0 leave no copy behind, but a
+        // song file nothing used before the move (an old copy Soundy left) stays in the music mod.
+        var shownFrom = folder;
+        try
+        {
+            var music = SongCatalog.FindMusicModFolder();
+            if (music != null && !string.Equals(Path.GetFullPath(music), Path.GetFullPath(folder), StringComparison.OrdinalIgnoreCase))
+            {
+                unused.AddRange(SongCatalog.UnusedSongFiles(music));
+                shownFrom = Path.GetDirectoryName(Path.GetFullPath(folder).TrimEnd('\\', '/')) ?? folder;   // names show their mod
+            }
+        }
+        catch { /* the music mod can't be read: the songs mod alone */ }
         if (unused.Count == 0)
         {
             Say("No unused files: every song file and Soundy copy in the mod is in use.", VioletTheme.Good);
@@ -458,7 +487,7 @@ public sealed class MainForm : Form
         }
 
         var total = unused.Sum(f => FileSize(f));
-        var shown = unused.Take(15).Select(f => $"  {Path.GetRelativePath(folder, f)}  ({SongReplacer.Mb(FileSize(f))})");
+        var shown = unused.Take(15).Select(f => $"  {Path.GetRelativePath(shownFrom, f)}  ({SongReplacer.Mb(FileSize(f))})");
         var more = unused.Count > 15 ? $"\n  …and {unused.Count - 15} more" : "";
         var until = SongBackup.Day(DateTime.UtcNow + SongBackups.KeepFor);
         var question = $"Remove {unused.Count} file{(unused.Count == 1 ? "" : "s")} that nothing in the mod uses ({SongReplacer.Mb(total)})?\n\n" +

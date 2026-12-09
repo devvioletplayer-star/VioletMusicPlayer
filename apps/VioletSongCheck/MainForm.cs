@@ -39,15 +39,15 @@ public sealed class MainForm : Form
 
         var intro = new Label
         {
-            Text = "Checks every song in [Violet] Music Solo Player for silence, extra sound after the song, replays and sudden endings, " +
+            Text = "Checks every song in [Violet] Music Solo Player Songs for silence, extra sound after the song, replays and sudden endings, " +
                    "and saves the results as an Excel spreadsheet.",
             AutoSize = true, MaximumSize = new Size(640, 0), Padding = new Padding(0, 0, 0, 4), ForeColor = VioletTheme.Muted,
         };
         root.Controls.Add(intro, 0, 0); root.SetColumnSpan(intro, 3);
 
-        var modHeading = new VioletHeading("Music mod");
+        var modHeading = new VioletHeading("Songs");
         root.Controls.Add(modHeading, 0, 1); root.SetColumnSpan(modHeading, 3);
-        root.Controls.Add(Lbl("Music mod folder:"), 0, 2); root.Controls.Add(modBox, 1, 2); root.Controls.Add(modBrowse, 2, 2);
+        root.Controls.Add(Lbl("Songs mod folder:"), 0, 2); root.Controls.Add(modBox, 1, 2); root.Controls.Add(modBrowse, 2, 2);
         root.Controls.Add(songsLabel, 1, 3); root.SetColumnSpan(songsLabel, 2);
 
         var sheetHeading = new VioletHeading("Spreadsheet");
@@ -70,7 +70,7 @@ public sealed class MainForm : Form
         var page = new TableLayoutPanel { AutoSize = true, ColumnCount = 1, Margin = Padding.Empty, Padding = Padding.Empty };
         page.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         page.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        var header = new VioletHeader("Violet Song Check", "Find the songs in [Violet] Music Solo Player that need fixing") { Dock = DockStyle.Fill };
+        var header = new VioletHeader("Violet Song Check", "Find the songs that need fixing") { Dock = DockStyle.Fill };
         header.SetRight(VioletTheme.TextSizePicker(this, () => busy));
         page.Controls.Add(header, 0, 0);
         page.Controls.Add(root, 0, 1);
@@ -95,7 +95,7 @@ public sealed class MainForm : Form
         {
             var found = SongCatalog.FindModFolder();
             if (found != null) { modBox.Text = found; LoadSongs(); }
-            else SongsSay($"Couldn't find \"{SongCatalog.DefaultModName}\" automatically. Click Browse… and pick its folder.", VioletTheme.Amber);
+            else SongsSay($"Couldn't find \"{SongCatalog.SongsModName}\" automatically. Click Browse… and pick its folder.", VioletTheme.Amber);
         };
     }
 

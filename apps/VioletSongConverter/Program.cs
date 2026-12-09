@@ -1,4 +1,7 @@
-// Violet Song Converter — version 1.4.0
+// Violet Song Converter — version 1.5.0
+//   1.5.0  Finds the songs in [Violet] Music Solo Player Songs, where Violet Music Player 1.19.0 keeps them (the music mod
+//          next, for copies set up before that); the window says Songs mod folder. The clean-up after Soundy looks in both
+//          mods: the songs mod and the music mod (FindMusicModFolder), and so does Remove unused files.
 //   1.4.0  Cleans up after Soundy (Violet, Dec 8 2026). Soundy's Select All in Animation Mapping saves edited copies of the
 //          music mod's animations in soundy\paps and points the mod at them. When the app opens: if the mod still uses such
 //          copies, a box says to press Repair the music mod in Violet Music Player (1.18.13) first, and nothing is removed;

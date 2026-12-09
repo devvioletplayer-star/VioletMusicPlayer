@@ -1,12 +1,14 @@
 # Violet Song Converter
 
-A small Windows app for the songs in **[Violet] Music Solo Player** (FFXIV `.scd` files): it shrinks them to save
+A small Windows app for the songs in **[Violet] Music Solo Player Songs** (FFXIV `.scd` files): it shrinks them to save
 disk space, and trims a song (cuts junk off its start or end) and puts it straight back in the mod.
 
-(The mod used to be called **[Violet] Music Mod**. Copies with the old name are found too.)
+(Violet Music Player 1.19.0 and later keep the songs in **[Violet] Music Solo Player Songs** and the instruments in
+**[Violet] Music Solo Player**. For a copy set up before that, the app finds the songs in the music mod, also under its
+old name, **[Violet] Music Mod**.)
 
-Start `VioletSongConverter.exe`. It finds [Violet] Music Solo Player through Penumbra's settings and lists every
-song with its group, length and size. (If it can't find it, click **Browse…** next to *Music mod folder* and pick
+Start `VioletSongConverter.exe`. It finds [Violet] Music Solo Player Songs through Penumbra's settings and lists every
+song with its group, length and size. (If it can't find it, click **Browse…** next to *Songs mod folder* and pick
 the mod's folder inside your Penumbra mods folder.) Click a column header to sort.
 
 ## Shrinking songs
@@ -29,17 +31,18 @@ sizes, and after you confirm, takes them out of the mod. Nothing you hear in gam
 The removed files are kept as backups for 7 days (see below). Until then, **Put back removed files** brings them
 all back; it's greyed out when there's nothing to put back.
 
-## Cleaning up after Soundy's Select All
+## Cleaning up after Soundy
 
-In Soundy's **Animation Mapping**, Select All (or ticking a "(default) -> (root)" row) makes Soundy save edited copies
-of the music mod's animations in its **soundy\paps** folder and point the mod at them, which can break the singing and
-the instruments. When the app opens it checks for that:
+When songs are imported into the music mod instead of the songs mod, Select All (or checking a "(default) -> (root)"
+row) in Soundy's **Animation Mapping** makes Soundy save edited copies of the music mod's animations in its
+**soundy\paps** folder and point the mod at them. Violet Music Player 1.19.0 repairs the mod by itself, but the copies
+stay on disk. When the app opens it checks both mods for them:
 
-- **The mod still uses Soundy's copies:** a box tells you to repair it first: in the game, open Violet Music Player,
-  go to the Help tab, press **Repair the music mod** (plugin 1.18.13 or newer), and restart the game. The app removes
+- **A mod still uses Soundy's copies:** a box tells you to repair it first: start the game with Violet Music Player
+  (1.19.0 repairs it by itself), or press **Repair the music mod** on its Help tab, and restart the game. The app removes
   nothing in that case, because the mod still needs those files until it is repaired.
 - **Copies are left that nothing uses** (after a repair): a box offers to remove them and says how much space that
-  frees. **Remove unused files…** includes them too. Same 7-day backups and Put back removed files as above.
+  frees. **Remove unused files…** includes them too, and also lists song files nothing uses in either mod. Same 7-day backups and Put back removed files as above.
 
 Only the soundy\paps folder is looked at; the music mod's own animations are never touched.
 
@@ -55,7 +58,7 @@ highlighted song only; the checkboxes are only for shrinking. The note next to t
 - Click the waveform to move the playhead; **Play**, **Stop** and **Play from start** play only the part
   you're keeping. Space plays and pauses.
 - **Fade in / Fade out** (seconds) smooth the cut. Fade out is 2 seconds by default; set it to 0 for none.
-- **Replace song in mod…** puts the trimmed song straight back in [Violet] Music Solo Player, in place of the
+- **Replace song in mod…** puts the trimmed song straight back in [Violet] Music Solo Player Songs, in place of the
   old one, with the same name and group. There's no Soundy step. The song is saved at about 192 kbps:
   songs from YouTube are at most about 160 kbps, so Soundy's much larger files (about 500 kbps) add nothing you
   can hear, and the replaced song is usually less than half the size.
