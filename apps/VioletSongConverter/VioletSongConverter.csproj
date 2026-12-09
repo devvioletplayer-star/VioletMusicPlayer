@@ -8,7 +8,7 @@
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <AssemblyName>VioletSongConverter</AssemblyName>
     <RootNamespace>VioletSongConverter</RootNamespace>
-    <Version>1.5.0</Version>
+    <Version>1.5.1</Version>
     <Product>Violet Song Converter</Product>
     <Company>Violet</Company>
     <ApplicationIcon>app.ico</ApplicationIcon>

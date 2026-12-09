@@ -1,4 +1,7 @@
-// Violet Song Converter — version 1.5.0
+// Violet Song Converter — version 1.5.1
+//   1.5.1  After Replace song in mod or Restore backup, the status line says to play a different song first if the game is
+//          running (SongReplacer.GameNote): the game keeps the song it last played in memory under the same file, so the
+//          change is heard once another song has played; restart only if it still plays the old one (Violet, Dec 9 2026).
 //   1.5.0  Finds the songs in [Violet] Music Solo Player Songs, where Violet Music Player 1.19.0 keeps them (the music mod
 //          next, for copies set up before that); the window says Songs mod folder. The clean-up after Soundy looks in both
 //          mods: the songs mod and the music mod (FindMusicModFolder), and so does Remove unused files.

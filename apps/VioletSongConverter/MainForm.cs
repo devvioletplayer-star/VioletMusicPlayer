@@ -280,7 +280,7 @@ public sealed class MainForm : Form
         {
             LoadSongs(); // shows the new length
             Reselect(song.FilePath);
-            Say($"\"{song.Name}\" was replaced in the mod. Its backup is kept for 7 days; Restore backup puts it back.", VioletTheme.Good);
+            Say($"\"{song.Name}\" was replaced in the mod. Its backup is kept for 7 days; Restore backup puts it back. {SongReplacer.GameNote}", VioletTheme.Good);
         }
         else UpdateSongButtons();
     }
@@ -306,7 +306,7 @@ public sealed class MainForm : Form
         }
         LoadSongs();
         Reselect(song.FilePath);
-        Say($"\"{song.Name}\" is back the way it was before it was changed.", VioletTheme.Good);
+        Say($"\"{song.Name}\" is back the way it was before it was changed. {SongReplacer.GameNote}", VioletTheme.Good);
     }
 
     private void Reselect(string path)

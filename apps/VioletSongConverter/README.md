@@ -63,7 +63,9 @@ highlighted song only; the checkboxes are only for shrinking. The note next to t
   songs from YouTube are at most about 160 kbps, so Soundy's much larger files (about 500 kbps) add nothing you
   can hear, and the replaced song is usually less than half the size.
 
-If the game is running, Violet Music Player notices the new song by itself and reads the mod again.
+If the game is running, Violet Music Player notices the new song by itself and reads the mod again. The game itself
+may still have the old version of the song in memory: play a different song first, then the changed one. If it still
+plays the old version, restart the game. The same goes for **Restore backup**.
 
 ## Backups and Restore backup
 

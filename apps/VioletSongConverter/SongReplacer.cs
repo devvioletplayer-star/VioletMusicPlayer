@@ -67,5 +67,10 @@ public static class SongReplacer
         }
     }
 
+    /// <summary>Said after a song is replaced or restored. The game keeps the song it last played in memory under the
+    /// same file path, so the change is heard once another song has played (Violet, Dec 9 2026: that is enough; a
+    /// restart is the fallback).</summary>
+    public const string GameNote = "If the game is running, play a different song first, then this one. If it still plays the old version, restart the game.";
+
     public static string Mb(long bytes) => $"{bytes / 1048576.0:0.0} MB";
 }

@@ -288,7 +288,7 @@ public sealed class EditorForm : Form
         {
             var result = await Task.Run(() => SongReplacer.Replace(song, range, frames, encoding, steps));
             Replaced = true;
-            Say($"Replaced. The song is now {SongReplacer.Mb(result.NewSize)} (was {SongReplacer.Mb(result.OldSize)}). Backup kept until {until}.", VioletTheme.Good);
+            Say($"Replaced. The song is now {SongReplacer.Mb(result.NewSize)} (was {SongReplacer.Mb(result.OldSize)}). Backup kept until {until}. {SongReplacer.GameNote}", VioletTheme.Good);
         }
         catch (Exception e)
         {
