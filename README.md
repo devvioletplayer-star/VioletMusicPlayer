@@ -4,8 +4,9 @@ A Dalamud plugin for FINAL FANTASY XIV. Your character performs songs on the key
 one after another in shuffled order, and the same songs can play as background music or as a shared
 playlist in a house.
 
-One link installs everything. The plugin creates its own Penumbra mod, **[Violet] Music Solo Player**, the
-first time you open it, and keeps that mod up to date with every plugin update.
+One link installs everything. The plugin creates its own two Penumbra mods the first time you open it:
+**[Violet] Music Solo Player** (the instruments, kept up to date with every plugin update) and
+**[Violet] Music Solo Player Songs** (your songs).
 
 📖 **[User guide (PDF)](Violet%20Music%20Player%20-%20User%20Guide.pdf)**: step-by-step instructions for everything below.
 
@@ -21,7 +22,10 @@ first time you open it, and keeps that mod up to date with every plugin update.
 | **House music packs** | A playlist for one house. Everyone who has the pack hears the same song at the same moment in that house. Its volume is separate from background music. |
 | **Organize** | Rename song groups and songs, move songs between groups, restore a backup. |
 
-Songs are your own: add them to [Violet] Music Solo Player with **Soundy**.
+Songs are your own: add them to **[Violet] Music Solo Player Songs** with **Soundy**. That mod holds only your songs and
+one animation Soundy needs (already checked in Soundy's Animation Mapping), so nothing in Soundy can break the
+instruments. A song added to the music mod by mistake is moved over by the plugin, which also repairs anything Soundy
+changed there.
 
 ## Requirements
 
@@ -57,17 +61,19 @@ Updates arrive through Dalamud like any other plugin.
 
 After you log in, the Violet Music Player window opens on **Set up the music mod**:
 
-- **Create the music mod**: adds [Violet] Music Solo Player to your Penumbra mod folder (about 130 MB: the
-  instruments and the singing, no songs) and turns it on for your character. Nothing you already have is changed.
+- **Create the music mod**: adds [Violet] Music Solo Player (about 130 MB: the instruments and the singing) and the
+  empty songs mod to your Penumbra mod folder and turns them on for your character. Nothing you already have is changed.
 - **I already have it**: lists your Penumbra mods with a search box. Pick the music mod, for example after
   renaming it. A mod that is not the music mod is refused.
 
-The mod has two tabs in Penumbra. **Songs** holds your song groups and the Look Around checkbox. **Instruments**
+The music mod has two tabs in Penumbra. **Performance** holds the Look Around checkbox. **Instruments**
 holds the Guitar, Keyboard and Violin lists, the Laptop checkbox and the Microphone Size list: open it once and pick
 your race or size in each guitar, keyboard and violin list (the plugin sets the microphone's size by itself).
 Every instrument has a laptop for its backing tracks (on an arm on the keyboard; on a speaker at your right with the
-guitar and the violin), and the Laptop checkbox opens or closes it. Then add songs with
-Soundy into song groups named after their instrument (for example "Keyboard Covers").
+guitar and the violin), and the Laptop checkbox opens or closes it. Then add songs with Soundy into
+**[Violet] Music Solo Player Songs** (Soundy's **Change Mod**), in song groups named after their instrument (for
+example "Keyboard Covers"). Already have songs in the music mod? Plugin 1.19.0 moves them into the songs mod by itself,
+with a backup first.
 
 ## Quick start
 
@@ -80,17 +86,17 @@ Soundy into song groups named after their instrument (for example "Keyboard Cove
 
 ## Backups
 
-Every change made on the Organize page, and every update the plugin makes to the mod, saves a backup first
+Every change made on the Organize page, and every update the plugin makes to either mod, saves a backup first
 (Organize, **Backups** tab). A song removed with **Delete** is held in the plugin's `removed songs` folder. Both are
 kept for 7 days and are then deleted for good the next time the plugin starts.
 
 ## Companion apps
 
-Two Windows programs check and tidy the songs in your music mod. They need no install and no game running:
+Two Windows programs check and tidy your songs. They need no install and no game running:
 download, put them anywhere and double-click. Sections 3 and 4 of the user guide explain both.
 
 **Their source is in this repository, in [`apps`](apps), and the downloads below are built from it by GitHub**, not
-uploaded from a PC. The [release page](https://github.com/devvioletplayer-star/VioletMusicPlayer/releases/tag/apps-check-1.1.1-converter-1.4.0)
+uploaded from a PC. The [release page](https://github.com/devvioletplayer-star/VioletMusicPlayer/releases/tag/apps-check-1.2.0-converter-1.5.0)
 names the commit, links to the build log and lists each file's SHA-256, and [`apps/README.md`](apps/README.md)
 says how to check a download against it.
 
@@ -105,10 +111,11 @@ The apps are not code-signed, so expect two warnings. Both are normal for a smal
 
 | App | What it does | Download | Source |
 |---|---|---|---|
-| **Violet Song Check** 1.1.1 | Listens to every song and lists the ones with long silences, talking or a second song on the end. | [VioletSongCheck.exe](https://github.com/devvioletplayer-star/VioletMusicPlayer/releases/download/apps-check-1.1.1-converter-1.4.0/VioletSongCheck.exe) | [apps/VioletSongCheck](apps/VioletSongCheck) |
-| **Violet Song Converter** 1.4.0 | Trims a song and puts the fixed copy back in the mod, can shrink songs to save space, and cleans up after Soundy's Select All. | [VioletSongConverter.exe](https://github.com/devvioletplayer-star/VioletMusicPlayer/releases/download/apps-check-1.1.1-converter-1.4.0/VioletSongConverter.exe) | [apps/VioletSongConverter](apps/VioletSongConverter) |
+| **Violet Song Check** 1.2.0 | Listens to every song and lists the ones with long silences, talking or a second song on the end. | [VioletSongCheck.exe](https://github.com/devvioletplayer-star/VioletMusicPlayer/releases/download/apps-check-1.2.0-converter-1.5.0/VioletSongCheck.exe) | [apps/VioletSongCheck](apps/VioletSongCheck) |
+| **Violet Song Converter** 1.5.0 | Trims a song and puts the fixed copy back in the mod, can shrink songs to save space, and cleans up after Soundy. | [VioletSongConverter.exe](https://github.com/devvioletplayer-star/VioletMusicPlayer/releases/download/apps-check-1.2.0-converter-1.5.0/VioletSongConverter.exe) | [apps/VioletSongConverter](apps/VioletSongConverter) |
 
-They need Windows 10 or 11 (64-bit) and [Violet] Music Solo Player, but not the game, Dalamud or the plugin.
+They need Windows 10 or 11 (64-bit) and [Violet] Music Solo Player Songs, but not the game, Dalamud or the plugin.
+Versions before Song Check 1.2.0 and Converter 1.5.0 look for the songs in the music mod, so get these with plugin 1.19.0.
 
 ## Third-party notices
 
