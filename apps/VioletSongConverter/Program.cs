@@ -1,4 +1,11 @@
-// Violet Song Converter — version 1.5.2
+// Violet Song Converter — version 1.5.3
+//   1.5.3  An edited song is saved under a new file name ("... (edit 2).scd") and its entry in the mod's lists is pointed
+//          at it (SongReplacer.PutAsNewFile, ModLists.Repoint); Restore backup does the same (SongBackups.RestoreAsNewFile),
+//          and the backup follows the song (SongBackups.Rekey). The game kept playing a song changed in place from
+//          memory (Violet, Dec 9 2026: neither another song nor another emote cleared it, only time). The old file is
+//          deleted at once with the game closed, else at the next start with it closed (Superseded). Nothing in the mod
+//          changes until the new file is written and read back. Shrink still writes in place. Needs Violet Music
+//          Player 1.19.3, which has Penumbra reload the songs mod when its lists change.
 //   1.5.2  Add silence in the song editor (Violet, Dec 9 2026: Suno songs start and end right on a note, which is a problem
 //          for playing them by hand in Solo): "Add silence before (s)" (0) and "after (s)" (2 by default), 0 to 5 s, added
 //          when the song is saved (NAudio OffsetSampleProvider around the trimmed range); the length label and the

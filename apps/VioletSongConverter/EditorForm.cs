@@ -12,7 +12,7 @@ namespace VioletSongConverter;
 /// </summary>
 public sealed class EditorForm : Form
 {
-    private readonly SongEntry song;
+    private SongEntry song;   // 1.5.3: its file changes on Replace (a new file name)
     private AudioClip? clip;
 
     private readonly Label info = new() { AutoSize = true, Dock = DockStyle.Fill, Padding = new Padding(0, 0, 0, 6), ForeColor = VioletTheme.Muted };
@@ -50,6 +50,9 @@ public sealed class EditorForm : Form
 
     /// <summary>True once the song in the mod was replaced, so the main window can show the new length and backup.</summary>
     public bool Replaced { get; private set; }
+
+    /// <summary>1.5.3: the song's file after the last Replace (a new name each time), or null when nothing was replaced.</summary>
+    public string? NewPath { get; private set; }
 
     private bool replacing;
 
@@ -323,8 +326,10 @@ public sealed class EditorForm : Form
         Say("Making the new song…");
         try
         {
-            var result = await Task.Run(() => SongReplacer.Replace(song, audio, frames, encoding, steps));
+            var result = await Task.Run(() => SongReplacer.Replace(song, audio, frames, encoding, steps, newFile: true));
             Replaced = true;
+            NewPath = result.NewPath;
+            song = song with { FilePath = result.NewPath };   // a second Replace starts from the new file
             Say($"Replaced. The song is now {SongReplacer.Mb(result.NewSize)} (was {SongReplacer.Mb(result.OldSize)}). Backup kept until {until}. {SongReplacer.GameNote}", VioletTheme.Good);
         }
         catch (Exception e)

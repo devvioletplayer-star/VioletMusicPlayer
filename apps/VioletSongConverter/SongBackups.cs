@@ -116,6 +116,42 @@ public static class SongBackups
         Delete(songPath);
     }
 
+    /// <summary>
+    /// 1.5.3: puts the backup back as the song, under a NEW file name (SongReplacer.PutAsNewFile), so the game plays it at
+    /// once instead of the copy it has in memory; the song's entry is pointed at it, the backup is removed and the edited
+    /// file is retired (Superseded). Returns the new file's path. For a song still in the mod; files taken out by Remove
+    /// unused files go back with <see cref="Restore"/>.
+    /// </summary>
+    public static string RestoreAsNewFile(string songPath)
+    {
+        var data = DataFile(songPath);
+        if (!File.Exists(data)) throw new FileNotFoundException("the backup is gone");
+        var target = SongReplacer.PutAsNewFile(songPath, File.ReadAllBytes(data), null, 0, null);
+        Delete(songPath);
+        Superseded.Retire(songPath);
+        return target;
+    }
+
+    /// <summary>1.5.3: a song saved under a new file name keeps its backup: the backup is moved to the new name's key.</summary>
+    public static void Rekey(string oldPath, string newPath)
+    {
+        try
+        {
+            var info = InfoFile(oldPath);
+            var data = DataFile(oldPath);
+            if (!File.Exists(info) || !File.Exists(data)) return;
+            var b = JsonSerializer.Deserialize<SongBackup>(File.ReadAllText(info));
+            if (b == null) return;
+            File.Move(data, DataFile(newPath), overwrite: true);
+            File.WriteAllText(InfoFile(newPath), JsonSerializer.Serialize(b with { SongPath = newPath }, new JsonSerializerOptions { WriteIndented = true }));
+            File.Delete(info);
+        }
+        catch
+        {
+            // the backup stays under the old name; it still runs out after a week
+        }
+    }
+
     public static void Delete(string songPath)
     {
         try { File.Delete(DataFile(songPath)); } catch { /* try again next time */ }

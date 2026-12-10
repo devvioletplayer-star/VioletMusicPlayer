@@ -126,6 +126,7 @@ public sealed class MainForm : Form
         Shown += (_, _) =>
         {
             SongBackups.CleanUp(); // backups older than a week are deleted to save space
+            Superseded.CleanUp(); // 1.5.3: old files edits replaced while the game was running
             var found = SongCatalog.FindModFolder();
             if (found != null) { modBox.Text = found; LoadSongs(); CheckSoundyCopies(); }
             else
@@ -279,7 +280,7 @@ public sealed class MainForm : Form
         if (editor.Replaced)
         {
             LoadSongs(); // shows the new length
-            Reselect(song.FilePath);
+            Reselect(editor.NewPath ?? song.FilePath);   // 1.5.3: the song has a new file name
             Say($"\"{song.Name}\" was replaced in the mod. Its backup is kept for 7 days; Restore backup puts it back. {SongReplacer.GameNote}", VioletTheme.Good);
         }
         else UpdateSongButtons();
@@ -295,9 +296,10 @@ public sealed class MainForm : Form
         var question = $"Put back the backup of \"{song.Name}\" ({song.Group}) from {SongBackup.Day(backup.SavedUtc)}?\n\n" +
                        "The changed song in the mod is replaced by the backup, and the backup is then removed.";
         if (MessageBox.Show(this, question, "Restore backup", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+        string restored;
         try
         {
-            SongBackups.Restore(song.FilePath);
+            restored = SongBackups.RestoreAsNewFile(song.FilePath);   // 1.5.3: under a new file name
         }
         catch (Exception e)
         {
@@ -305,7 +307,7 @@ public sealed class MainForm : Form
             return;
         }
         LoadSongs();
-        Reselect(song.FilePath);
+        Reselect(restored);
         Say($"\"{song.Name}\" is back the way it was before it was changed. {SongReplacer.GameNote}", VioletTheme.Good);
     }
 

@@ -62,13 +62,15 @@ highlighted song only; the checkboxes are only for shrinking. The note next to t
   playing it by hand in Solo doesn't start or stop right on a note (songs from Suno begin and end with no gap).
   It is 2 seconds after the song by default; set both to 0 for none. The editor plays the song without it.
 - **Replace song in mod…** puts the trimmed song straight back in [Violet] Music Solo Player Songs, in place of the
-  old one, with the same name and group. There's no Soundy step. The song is saved at about 192 kbps:
+  old one, with the same name and group. There's no Soundy step. Its file gets a new name ("... (edit 2).scd"), so
+  the game plays the new version straight away instead of a copy it has in memory. The song is saved at about 192 kbps:
   songs from YouTube are at most about 160 kbps, so Soundy's much larger files (about 500 kbps) add nothing you
   can hear, and the replaced song is usually less than half the size.
 
-If the game is running, Violet Music Player notices the new song by itself and reads the mod again. The game itself
-may still have the old version of the song in memory: play a different song first, then the changed one. If it still
-plays the old version, restart the game. The same goes for **Restore backup**.
+If the game is running, Violet Music Player (1.19.3 or later) notices the change within a few seconds and has
+Penumbra read the mod again: the song plays the new way the next time it starts. Nothing to do in the game. The
+same goes for **Restore backup**. The old file is deleted at once when the game isn't running; otherwise the next
+time you open the app with the game closed (its content is in the backup).
 
 ## Backups and Restore backup
 
