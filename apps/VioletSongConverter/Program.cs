@@ -1,4 +1,9 @@
-// Violet Song Converter — version 1.5.3
+// Violet Song Converter — version 1.5.4
+//   1.5.4  Set silence on selected songs (Violet, Dec 13 2026): a "Silence at the start and end" section under the song list,
+//          before (1 s) and after (2 s), 0 to 5 s. For each checked song the silence it has now is cut off at both ends
+//          (AudioClip.SoundBounds, the Auto-trim level, a 10 ms fade at each cut), then the new amount is added, so every
+//          song ends up with exactly that much. Songs already within 0.1 s of it are skipped. Saved like the editor's
+//          Replace song in mod: a new file name, a 7-day backup, Restore backup undoes it.
 //   1.5.3  An edited song is saved under a new file name ("... (edit 2).scd") and its entry in the mod's lists is pointed
 //          at it (SongReplacer.PutAsNewFile, ModLists.Repoint); Restore backup does the same (SongBackups.RestoreAsNewFile),
 //          and the backup follows the song (SongBackups.Rekey). The game kept playing a song changed in place from

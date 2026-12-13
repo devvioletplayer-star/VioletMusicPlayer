@@ -273,10 +273,12 @@ public sealed class EditorForm : Form
 
     // ---------- saving ----------
 
-    /// <summary>"2 s at the end", "1 s at the start and 2 s at the end": the silence in plain words.</summary>
-    private static string SilenceWords(double before, double after)
+    /// <summary>"2 s at the end", "1 s at the start and 2 s at the end": the silence in plain words. Also used by the main
+    /// window's Set silence (1.5.4), where both can be 0.</summary>
+    internal static string SilenceWords(double before, double after)
     {
         static string S(double v) => v.ToString("0.#", CultureInfo.InvariantCulture) + " s";
+        if (before <= 0 && after <= 0) return "no silence at the start or end";
         if (before > 0 && after > 0) return $"{S(before)} at the start and {S(after)} at the end";
         return before > 0 ? $"{S(before)} at the start" : $"{S(after)} at the end";
     }

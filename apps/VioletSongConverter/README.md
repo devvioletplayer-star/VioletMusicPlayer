@@ -22,6 +22,21 @@ Soundy saves songs at about 500 kbps, so each one takes 10–20 MB. Songs from Y
 
 The old copies are kept as backups for 7 days (see below), so the space is freed once those are deleted.
 
+## Silence at the start and end of many songs
+
+Songs from Suno begin and end right on a note, which is a problem when you play them by hand in Solo. To give many
+songs the same silence at once:
+
+1. Check the songs (**Select all** checks every song).
+2. Under **Silence at the start and end**, set **Silence before** and **after** (seconds, 0 to 5; 1 and 2 by default).
+3. Click **Set silence on selected songs** and confirm.
+
+The silence each song has now at its start and end is taken off first (anything quieter than the editor's
+**Auto-trim silence** level), then the new amount is added, so every song ends up with exactly that much. Songs that
+already have it are skipped. Each song is saved like **Replace song in mod** in the editor: a new file name, so the
+game plays it the new way at once, and a 7-day backup, so **Restore backup** undoes it. Talking or other sound at a
+song's end counts as sound and is kept: trim that in the editor.
+
 ## Removing unused files
 
 When a song is replaced in Soundy, Soundy adds the new file but leaves the old one in the mod, where no song
@@ -49,7 +64,7 @@ Only the soundy\paps folder is looked at; the music mod's own animations are nev
 ## Trimming a song
 
 Click a song's name to highlight it, then click **Edit song…** (or double-click the song). Edit works on the
-highlighted song only; the checkboxes are only for shrinking. The note next to the buttons names the highlighted song. The editor shows the song's waveform:
+highlighted song only; the checkboxes are only for Set silence and Shrink. The note next to the buttons names the highlighted song. The editor shows the song's waveform:
 
 - Drag the **green Start** and **red End** markers, or type exact times (`4:50.5`). The parts that will be
   cut off are greyed out. **Start at playhead** / **End at playhead** put a marker where the white playhead is.

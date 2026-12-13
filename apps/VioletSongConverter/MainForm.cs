@@ -1,6 +1,10 @@
+using NAudio.Wave;
+using NAudio.Wave.SampleProviders;
+
 namespace VioletSongConverter;
 
-/// <summary>The main window: list the songs, shrink the ticked ones to save space, or edit (trim) one.</summary>
+/// <summary>The main window: list the songs, shrink the checked ones to save space, give the checked ones the same silence
+/// at their start and end (1.5.4), or edit (trim) one.</summary>
 public sealed class MainForm : Form
 {
     private readonly TextBox modBox = new() { Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top };
@@ -20,7 +24,7 @@ public sealed class MainForm : Form
     private readonly Label backupLabel = new() { AutoSize = true, ForeColor = VioletTheme.Muted, Padding = new Padding(4, 6, 0, 0) };
 
     /// <summary>Shown when no song is highlighted: Edit and Restore work on the highlighted song, never the ticked ones.</summary>
-    private const string EditHint = "Click a song's name to highlight it for Edit song or Restore backup. Checkboxes are only for Shrink.";
+    private const string EditHint = "Click a song's name to highlight it for Edit song or Restore backup. Checkboxes are for Set silence and Shrink.";
     private readonly Label countLabel = new() { AutoSize = true, Anchor = AnchorStyles.Left, Padding = new Padding(8, 6, 0, 0), ForeColor = VioletTheme.Lilac };
 
     private readonly Label shrinkNote = new()
@@ -33,6 +37,20 @@ public sealed class MainForm : Form
                "Remove unused files takes out song files that no song group uses, such as old copies Soundy leaves behind " +
                "when a song is replaced, and Soundy's unused animation copies; they're also kept as backups for 7 days.",
     };
+
+    // ---- 1.5.4: the same silence at the start and end of every checked song ----
+    private readonly Label silenceNote = new()
+    {
+        AutoSize = true, ForeColor = VioletTheme.Muted, Margin = new Padding(0, 0, 0, 6),
+        Anchor = AnchorStyles.Left | AnchorStyles.Right,
+        Text = "Gives every checked song exactly this much silence at its start and end, so playing it by hand in Solo doesn't " +
+               "start or stop right on a note. The silence a song has now is taken off first (anything quieter than the editor's " +
+               "Auto-trim level), then the new amount is added. Songs that already have it are skipped. Each old copy is kept as a " +
+               "backup for 7 days.",
+    };
+    private readonly NumericUpDown bulkBefore = new() { DecimalPlaces = 1, Increment = 0.5m, Maximum = 5, Value = 1, Width = 60 };
+    private readonly NumericUpDown bulkAfter = new() { DecimalPlaces = 1, Increment = 0.5m, Maximum = 5, Value = 2, Width = 60 };
+    private readonly Button setSilence = VioletTheme.Primary(new Button { Text = "Set silence on selected songs", AutoSize = true, Padding = new Padding(12, 4, 12, 4) });
 
     private readonly Button shrink = VioletTheme.Primary(new Button { Text = "Shrink selected songs", AutoSize = true, Padding = new Padding(12, 4, 12, 4) });
     private readonly Button removeUnused = new() { Text = "Remove unused files…", AutoSize = true };
@@ -47,8 +65,8 @@ public sealed class MainForm : Form
     {
         Text = "Violet Song Converter";
         Font = VioletTheme.UiFont();
-        MinimumSize = new Size(660, 540);
-        Size = new Size(840, 690);
+        MinimumSize = new Size(660, 640);
+        Size = new Size(840, 800);
         StartPosition = FormStartPosition.CenterScreen;
 
         list.Columns.Add("Song", 280);
@@ -64,6 +82,9 @@ public sealed class MainForm : Form
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));      // mod folder
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));  // list
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));      // select buttons
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));      // "Silence at the start and end" heading (1.5.4)
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));      // what it does
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));      // before / after + Set silence
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));      // "Save space" heading
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));      // what it does
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));      // shrink + status
@@ -77,6 +98,18 @@ public sealed class MainForm : Form
             new Label { Width = 20, AutoSize = false }, edit, restore, backupLabel });
         backupLabel.Text = EditHint;
         root.Controls.Add(selRow);
+
+        root.Controls.Add(new VioletHeading("Silence at the start and end"));
+        root.Controls.Add(silenceNote);
+        var silenceRow = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, WrapContents = true, Margin = new Padding(0, 0, 0, 8) };
+        silenceRow.Controls.AddRange(new Control[]
+        {
+            new Label { Text = "Silence before (s):", AutoSize = true, Padding = new Padding(0, 6, 0, 0) }, bulkBefore,
+            new Label { Width = 14, AutoSize = false },
+            new Label { Text = "after (s):", AutoSize = true, Padding = new Padding(0, 6, 0, 0) }, bulkAfter,
+            new Label { Width = 14, AutoSize = false }, setSilence,
+        });
+        root.Controls.Add(silenceRow);
 
         root.Controls.Add(new VioletHeading("Save space"));
 
@@ -114,11 +147,12 @@ public sealed class MainForm : Form
         edit.Click += (_, _) => OpenEditor();
         restore.Click += (_, _) => RestoreBackup();
         shrink.Click += async (_, _) => await ShrinkSelected();
+        setSilence.Click += async (_, _) => await SetSilenceOnSelected();
         removeUnused.Click += (_, _) => RemoveUnusedFiles();
         putBack.Click += (_, _) => PutBackRemovedFiles();
         FormClosing += (_, e) =>
         {
-            if (busy && MessageBox.Show(this, "Songs are still being shrunk. Stop and close? Songs already shrunk stay shrunk, and the rest are left as they were.", Text,
+            if (busy && MessageBox.Show(this, "Songs are still being changed. Stop and close? Songs already done stay that way, and the rest are left as they were.", Text,
                     MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                 e.Cancel = true;
         };
@@ -219,6 +253,7 @@ public sealed class MainForm : Form
         var n = list.CheckedItems.Count;
         countLabel.Text = $"{n} of {list.Items.Count} selected";
         shrink.Enabled = !busy && n > 0;
+        setSilence.Enabled = !busy && n > 0;
         removeUnused.Enabled = !busy && list.Items.Count > 0;
         putBack.Enabled = !busy && SongBackups.RemovedFiles().Count > 0;
         UpdateSongButtons();
@@ -402,6 +437,108 @@ public sealed class MainForm : Form
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 
+    // ---------- silence at the start and end (1.5.4) ----------
+    // Violet, Dec 13 2026: "after a select all to add the silence to the beginning and end of songs in bulk only for songs.
+    // It a bulk request is made, back the silence = to the new amount of time by removing the original silence first."
+    // Each checked song: its silence now is cut off at both ends (AudioClip.SoundBounds, the editor's Auto-trim level, cut
+    // exactly at the sound with a 10 ms fade so the cut can't click), then the new silence is added, and the song is put
+    // back as an edit (new file name, backup, the same path as the editor's Replace song in mod).
+
+    /// <summary>A song whose silence now is within this of the amount asked for is skipped (no needless re-encode). The
+    /// sound is found in 50 ms steps, so a song done once already measures within that.</summary>
+    private const double SilenceTolerance = 0.1;
+
+    /// <summary>The fade at each cut, so cutting right at the sound never clicks.</summary>
+    private const double EdgeFade = 0.01;
+
+    private async Task SetSilenceOnSelected()
+    {
+        if (busy) return;
+        var songs = list.CheckedItems.Cast<ListViewItem>().Select(i => (SongEntry)i.Tag!).ToList();
+        if (songs.Count == 0) return;
+        var before = (double)bulkBefore.Value;
+        var after = (double)bulkAfter.Value;
+        var words = EditorForm.SilenceWords(before, after);
+
+        var until = SongBackup.Day(DateTime.UtcNow + SongBackups.KeepFor);
+        var question = $"Give {songs.Count} song{(songs.Count == 1 ? "" : "s")} {words}?\n\n" +
+                       "The silence each song has now at its start and end is taken off first, so every song ends up with exactly " +
+                       "this much. Songs that already have it are skipped.\n\n" +
+                       "Each song is saved at about " + OggEncoder.Kbps + " kbps under a new file name, with the same name and group, so the " +
+                       "game plays the new version straight away.\n\n" +
+                       $"The old copies are kept as backups for 7 days, until {until}, then deleted. To undo a song, highlight it and click Restore backup.";
+        if (MessageBox.Show(this, question, "Set silence", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+
+        SetBusy(true);
+        progress.Minimum = 0;
+        progress.Maximum = songs.Count;
+        progress.Value = 0;
+        var failed = new List<string>();
+        var skipped = new List<string>();
+        var done = 0;
+        var report = new Progress<(int Done, string Text)>(p => { progress.Value = p.Done; Say(p.Text); });
+
+        await Task.Run(() =>
+        {
+            IProgress<(int, string)> r = report;
+            for (var i = 0; i < songs.Count; i++)
+            {
+                var s = songs[i];
+                var index = i;
+                var label = $"Setting the silence {i + 1} of {songs.Count}: {s.Name}";
+                r.Report((i, label + "…"));
+                try
+                {
+                    var clip = AudioClip.Load(s.FilePath);
+                    var (start, end) = clip.SoundBounds();
+                    if (Math.Abs(start - before) <= SilenceTolerance && Math.Abs(clip.Duration - end - after) <= SilenceTolerance)
+                    {
+                        skipped.Add(s.Name);
+                        continue;
+                    }
+                    var audio = WithSilence(clip, start, end, before, after, out var frames);
+                    var encoding = new Relay<double>(p => r.Report((index, $"{label}… {p:P0}")));
+                    SongReplacer.Replace(s, audio, frames, encoding, newFile: true);
+                    done++;
+                }
+                catch (Exception e)
+                {
+                    failed.Add($"{s.Name}: {e.Message}");
+                }
+            }
+            r.Report((songs.Count, "Done."));
+        });
+
+        SetBusy(false);
+        LoadSongs(); // shows the new lengths and file names
+        var text = done > 0
+            ? $"Set the silence on {done} song{(done == 1 ? "" : "s")}: {words}. {SongReplacer.GameNote}"
+            : "No songs were changed.";
+        if (skipped.Count > 0) text += $" {skipped.Count} already had it, skipped.";
+        if (failed.Count > 0) text += $" {failed.Count} failed.";
+        Say(text, failed.Count > 0 ? VioletTheme.Bad : done > 0 ? VioletTheme.Good : VioletTheme.Amber);
+        if (failed.Count > 0)
+            MessageBox.Show(this, "These songs couldn't be changed (they're unchanged):\n\n" + string.Join("\n", failed), Text,
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+    }
+
+    /// <summary>The sound from <paramref name="start"/> to <paramref name="end"/> (a 10 ms fade at each cut) with
+    /// <paramref name="before"/> and <paramref name="after"/> seconds of silence round it. Whole frames, as in the editor,
+    /// so the length read back matches exactly.</summary>
+    private static ISampleProvider WithSilence(AudioClip clip, double start, double end, double before, double after, out long frames)
+    {
+        var range = new ClipRange(clip, start, end, EdgeFade, EdgeFade, start);
+        var beforeFrames = (long)Math.Round(before * clip.SampleRate);
+        var afterFrames = (long)Math.Round(after * clip.SampleRate);
+        frames = Math.Max(clip.FrameAt(start), clip.FrameAt(end)) - clip.FrameAt(start) + beforeFrames + afterFrames;
+        if (beforeFrames + afterFrames == 0) return range;
+        return new OffsetSampleProvider(range)
+        {
+            DelayBySamples = (int)(beforeFrames * clip.Channels),
+            LeadOutSamples = (int)(afterFrames * clip.Channels),
+        };
+    }
+
     // ---------- Soundy's animation copies (1.4.0) ----------
     // Violet, Dec 8 2026: the Converter's "job is to clean up after Soundy. It could check for stuff like that and pop up a
     // box asking if they would like it cleaned up and telling them how much space it will save." Soundy's Select All in
@@ -572,7 +709,7 @@ public sealed class MainForm : Form
     private void SetBusy(bool value)
     {
         busy = value;
-        foreach (var c in new Control[] { modBox, modBrowse, reload, list, selectAll, selectNone, biggestFirst })
+        foreach (var c in new Control[] { modBox, modBrowse, reload, list, selectAll, selectNone, biggestFirst, bulkBefore, bulkAfter })
             c.Enabled = !value;
         UseWaitCursor = value;
         UpdateCount();
